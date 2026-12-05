@@ -1,10 +1,13 @@
 import {Injectable,NotFoundException,BadRequestException,UnauthorizedException,}
  from '@nestjs/common';
+
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
-import { MercadoPagoConfig,Preference,Payment,} 
-from 'mercadopago';
+
+import {MercadoPagoConfig,Preference,Payment,}
+ from 'mercadopago';
+
 import { Orden } from '../ordenes/entities/orden.entity';
 import { Pago } from './entities/pago.entity';
 import { createHmac, timingSafeEqual } from 'crypto';
@@ -44,6 +47,11 @@ export class PagosService {
       ),
     });
 
+    const frontendUrl = this.configService.get<string>(
+      'FRONTEND_URL',
+      'http://localhost:5173',
+    );
+
     const preference = new Preference(cliente);
 
     const respuesta = await preference.create({
@@ -55,10 +63,18 @@ export class PagosService {
           unit_price: detalle.precioUnitario,
           currency_id: 'CLP',
         })),
+
         external_reference: String(orden.id),
+
         notification_url: this.configService.getOrThrow<string>(
           'MP_WEBHOOK_URL',
         ),
+
+        back_urls: {
+          success: `${frontendUrl}/?resultado=success&ordenId=${orden.id}`,
+          failure: `${frontendUrl}/?resultado=failure&ordenId=${orden.id}`,
+          pending: `${frontendUrl}/?resultado=pending&ordenId=${orden.id}`,
+        },
       },
     });
 

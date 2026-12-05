@@ -4,16 +4,36 @@ import { Zap, ShieldCheck, Truck } from 'lucide-react';
 import Header from './components/Header';
 import ProductList from './components/ProductList';
 import Cart from './components/Cart';
+import PaymentResult from './components/PaymentResult';
 
-import {
-  obtenerProductos,
-  crearOrden,
-  crearPreferencia,
-} from './api/shopApi';
+import {obtenerProductos,crearOrden,crearPreferencia,}
+ from './api/shopApi';
 
 import './App.css';
 
 export default function App() {
+  const parametros = new URLSearchParams(window.location.search);
+  const resultado = parametros.get('resultado');
+  const ordenId = Number(parametros.get('ordenId'));
+
+  const esRetornoPago =
+    ['success', 'failure', 'pending'].includes(resultado) &&
+    Number.isInteger(ordenId) &&
+    ordenId > 0;
+
+  if (esRetornoPago) {
+    return (
+      <PaymentResult
+        ordenId={ordenId}
+        resultado={resultado}
+      />
+    );
+  }
+
+  return <Tienda />;
+}
+
+function Tienda() {
   const [productos, setProductos] = useState([]);
   const [carrito, setCarrito] = useState([]);
   const [cargando, setCargando] = useState(true);
