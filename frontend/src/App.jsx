@@ -1,122 +1,119 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState, useEffect } from 'react';
+import { Zap, ShieldCheck, Truck } from 'lucide-react';
 
-function App() {
-  const [count, setCount] = useState(0)
+import Header from './components/Header';
+import ProductList from './components/ProductList';
+import Cart from './components/Cart';
+import { obtenerProductos } from './api/shopApi';
+
+import './App.css';
+
+export default function App() {
+  const [productos, setProductos] = useState([]);
+  const [carrito, setCarrito] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState('');
+  const [carritoAbierto, setCarritoAbierto] = useState(false);
+
+  useEffect(() => {
+    obtenerProductos()
+      .then((datos) => setProductos(datos))
+      .catch((err) => setError(err.message))
+      .finally(() => setCargando(false));
+  }, []);
+
+  function agregarProducto(producto) {
+    setCarrito((anterior) => {
+      const existente = anterior.find(
+        (item) => item.id === producto.id
+      );
+
+      if (existente) {
+        if (existente.cantidad >= producto.stock) {
+          return anterior;
+        }
+
+        return anterior.map((item) =>
+          item.id === producto.id
+            ? { ...item, cantidad: item.cantidad + 1 }
+            : item
+        );
+      }
+
+      return [...anterior, { ...producto, cantidad: 1 }];
+    });
+  }
+
+  function eliminarProducto(id) {
+    setCarrito((anterior) =>
+      anterior.filter((item) => item.id !== id)
+    );
+  }
+
+  const cantidad = carrito.reduce(
+    (total, item) => total + item.cantidad,
+    0
+  );
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
+      <Header
+        cantidad={cantidad}
+        onAbrirCarrito={() => setCarritoAbierto(true)}
+      />
+
+      <main className="container">
+        <section className="hero">
+          <span className="hero-label">
+            <Zap size={16} /> TECNOLOGÍA A OTRO NIVEL
+          </span>
+
+          <h1>
+            Potencia tu mundo
+            <br />
+            <span>con Nexora.</span>
+          </h1>
+
           <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+            Descubre tecnología y accesorios para llevar
+            tu experiencia al siguiente nivel.
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+        </section>
 
-      <div className="ticks"></div>
+        <section className="benefits">
+          <div><Zap /> Tecnología de calidad</div>
+          <div><ShieldCheck /> Compra protegida</div>
+          <div><Truck /> Envíos a todo Chile</div>
+        </section>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+        <div className="section-heading">
+          <h2>Nuestros productos</h2>
+          <p>{productos.length} productos disponibles</p>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+        {cargando ? (
+          <p className="status">Cargando productos...</p>
+        ) : error ? (
+          <p className="error">{error}</p>
+        ) : (
+          <ProductList
+            productos={productos}
+            onAgregar={agregarProducto}
+          />
+        )}
+      </main>
+
+      {carritoAbierto && (
+        <Cart
+          carrito={carrito}
+          onCerrar={() => setCarritoAbierto(false)}
+          onEliminar={eliminarProducto}
+        />
+      )}
+
+      <footer>
+        NEXORA STORE — Proyecto académico
+      </footer>
     </>
-  )
+  );
 }
-
-export default App
