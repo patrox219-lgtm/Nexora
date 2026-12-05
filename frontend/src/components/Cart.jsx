@@ -1,6 +1,20 @@
-import { X, Trash2, ShoppingBag } from 'lucide-react';
+import {
+  X,
+  Trash2,
+  ShoppingBag,
+  CreditCard,
+  LoaderCircle,
+  ShieldCheck,
+} from 'lucide-react';
 
-export default function Cart({ carrito, onCerrar, onEliminar }) {
+export default function Cart({
+  carrito,
+  onCerrar,
+  onEliminar,
+  onPagar,
+  procesandoPago,
+  errorPago,
+}) {
   const total = carrito.reduce(
     (suma, item) => suma + item.precio * item.cantidad,
     0
@@ -11,7 +25,12 @@ export default function Cart({ carrito, onCerrar, onEliminar }) {
       <aside className="cart-panel">
         <div className="cart-header">
           <h2>Mi carrito</h2>
-          <button className="icon-button" onClick={onCerrar}>
+
+          <button
+            className="icon-button"
+            onClick={onCerrar}
+            disabled={procesandoPago}
+          >
             <X />
           </button>
         </div>
@@ -27,7 +46,9 @@ export default function Cart({ carrito, onCerrar, onEliminar }) {
               <div className="cart-item" key={item.id}>
                 <div>
                   <h4>{item.nombre}</h4>
+
                   <p>Cantidad: {item.cantidad}</p>
+
                   <strong>
                     ${(item.precio * item.cantidad)
                       .toLocaleString('es-CL')}
@@ -37,6 +58,7 @@ export default function Cart({ carrito, onCerrar, onEliminar }) {
                 <button
                   className="delete-button"
                   onClick={() => onEliminar(item.id)}
+                  disabled={procesandoPago}
                 >
                   <Trash2 size={20} />
                 </button>
@@ -48,9 +70,37 @@ export default function Cart({ carrito, onCerrar, onEliminar }) {
               <h2>${total.toLocaleString('es-CL')}</h2>
             </div>
 
-            <button className="buy-button" disabled>
-              Continuar al pago
+            {errorPago && (
+              <p className="payment-error">
+                {errorPago}
+              </p>
+            )}
+
+            <button
+              className="buy-button"
+              onClick={onPagar}
+              disabled={procesandoPago}
+            >
+              {procesandoPago ? (
+                <>
+                  <LoaderCircle
+                    size={20}
+                    className="payment-spinner"
+                  />
+                  Procesando pago...
+                </>
+              ) : (
+                <>
+                  <CreditCard size={20} />
+                  Pagar con Mercado Pago
+                </>
+              )}
             </button>
+
+            <div className="secure-payment">
+              <ShieldCheck size={16} />
+              Pago seguro con Mercado Pago
+            </div>
           </>
         )}
       </aside>

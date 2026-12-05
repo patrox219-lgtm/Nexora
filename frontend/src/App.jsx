@@ -4,7 +4,12 @@ import { Zap, ShieldCheck, Truck } from 'lucide-react';
 import Header from './components/Header';
 import ProductList from './components/ProductList';
 import Cart from './components/Cart';
-import { obtenerProductos } from './api/shopApi';
+
+import {
+  obtenerProductos,
+  crearOrden,
+  crearPreferencia,
+} from './api/shopApi';
 
 import './App.css';
 
@@ -14,6 +19,8 @@ export default function App() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [carritoAbierto, setCarritoAbierto] = useState(false);
+  const [procesandoPago, setProcesandoPago] = useState(false);
+  const [errorPago, setErrorPago] = useState('');
 
   useEffect(() => {
     obtenerProductos()
@@ -23,6 +30,12 @@ export default function App() {
   }, []);
 
   function agregarProducto(producto) {
+    if (procesandoPago || producto.stock <= 0) {
+      return;
+    }
+
+    setErrorPago('');
+
     setCarrito((anterior) => {
       const existente = anterior.find(
         (item) => item.id === producto.id
@@ -45,9 +58,43 @@ export default function App() {
   }
 
   function eliminarProducto(id) {
+    if (procesandoPago) return;
+
+    setErrorPago('');
+
     setCarrito((anterior) =>
       anterior.filter((item) => item.id !== id)
     );
+  }
+
+  async function continuarPago() {
+    if (carrito.length === 0 || procesandoPago) {
+      return;
+    }
+
+    setProcesandoPago(true);
+    setErrorPago('');
+
+    try {
+      const orden = await crearOrden(carrito);
+
+      const preferencia = await crearPreferencia(orden.id);
+
+      if (!preferencia.checkoutUrl) {
+        throw new Error('No se recibió la URL de pago');
+      }
+
+      localStorage.setItem(
+        'nexora_orden_id',
+        String(orden.id)
+      );
+
+      window.location.href = preferencia.checkoutUrl;
+
+    } catch (err) {
+      setErrorPago(err.message);
+      setProcesandoPago(false);
+    }
   }
 
   const cantidad = carrito.reduce(
@@ -81,9 +128,17 @@ export default function App() {
         </section>
 
         <section className="benefits">
-          <div><Zap /> Tecnología de calidad</div>
-          <div><ShieldCheck /> Compra protegida</div>
-          <div><Truck /> Envíos a todo Chile</div>
+          <div>
+            <Zap /> Tecnología de calidad
+          </div>
+
+          <div>
+            <ShieldCheck /> Compra protegida
+          </div>
+
+          <div>
+            <Truck /> Envíos a todo Chile
+          </div>
         </section>
 
         <div className="section-heading">
@@ -92,7 +147,9 @@ export default function App() {
         </div>
 
         {cargando ? (
-          <p className="status">Cargando productos...</p>
+          <p className="status">
+            Cargando productos...
+          </p>
         ) : error ? (
           <p className="error">{error}</p>
         ) : (
@@ -108,6 +165,9 @@ export default function App() {
           carrito={carrito}
           onCerrar={() => setCarritoAbierto(false)}
           onEliminar={eliminarProducto}
+          onPagar={continuarPago}
+          procesandoPago={procesandoPago}
+          errorPago={errorPago}
         />
       )}
 
