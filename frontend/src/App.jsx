@@ -6,8 +6,11 @@ import ProductList from './components/ProductList';
 import Cart from './components/Cart';
 import PaymentResult from './components/PaymentResult';
 
-import {obtenerProductos,crearOrden,crearPreferencia,}
- from './api/shopApi';
+import {
+  obtenerProductos,
+  crearOrden,
+  crearPreferencia,
+} from './api/shopApi';
 
 import './App.css';
 
@@ -42,12 +45,26 @@ function Tienda() {
   const [procesandoPago, setProcesandoPago] = useState(false);
   const [errorPago, setErrorPago] = useState('');
 
+  const ordenGuardada = Number(
+    localStorage.getItem('nexora_orden_id')
+  );
+
+  const tieneOrden =
+    Number.isInteger(ordenGuardada) && ordenGuardada > 0;
+
   useEffect(() => {
     obtenerProductos()
       .then((datos) => setProductos(datos))
       .catch((err) => setError(err.message))
       .finally(() => setCargando(false));
   }, []);
+
+  function consultarCompra() {
+    if (tieneOrden) {
+      window.location.href =
+        `/?resultado=pending&ordenId=${ordenGuardada}`;
+    }
+  }
 
   function agregarProducto(producto) {
     if (procesandoPago || producto.stock <= 0) {
@@ -127,6 +144,8 @@ function Tienda() {
       <Header
         cantidad={cantidad}
         onAbrirCarrito={() => setCarritoAbierto(true)}
+        tieneOrden={tieneOrden}
+        onConsultarCompra={consultarCompra}
       />
 
       <main className="container">

@@ -1,6 +1,11 @@
 import { Zap, ShoppingCart } from 'lucide-react';
 
-export default function Header({ cantidad, onAbrirCarrito }) {
+export default function Header({
+  cantidad,
+  onAbrirCarrito,
+  onConsultarCompra,
+  tieneOrden
+}) {
   return (
     <header className="header">
       <div className="brand">
@@ -11,14 +16,25 @@ export default function Header({ cantidad, onAbrirCarrito }) {
         </div>
       </div>
 
-      <button
-        className="cart-button"
-        onClick={onAbrirCarrito}
-      >
-        <ShoppingCart size={22} />
-        Carrito
-        <span className="cart-count">{cantidad}</span>
-      </button>
+      <div style={{ display: 'flex', gap: '10px' }}>
+        {tieneOrden && (
+          <button
+            className="cart-button"
+            onClick={onConsultarCompra}
+          >
+            Consultar compra
+          </button>
+        )}
+
+        <button
+          className="cart-button"
+          onClick={onAbrirCarrito}
+        >
+          <ShoppingCart size={22} />
+          Carrito
+          <span className="cart-count">{cantidad}</span>
+        </button>
+      </div>
     </header>
   );
 }

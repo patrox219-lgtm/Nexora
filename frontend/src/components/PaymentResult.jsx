@@ -55,9 +55,8 @@ function PaymentResult({ ordenId, resultado }) {
   const fallida = resultado === 'failure' && !pagada;
 
   function volverTienda() {
-    localStorage.removeItem('nexora_orden_id');
-    window.location.href = '/';
-  }
+  window.location.href = '/';
+}
 
   return (
     <div className="payment-result-page">
