@@ -89,27 +89,6 @@
   max-width: 500px;
 }
 
-/* BENEFICIOS */
-
-.benefits {
-  display: flex;
-  justify-content: space-around;
-  flex-wrap: wrap;
-  gap: 20px;
-  padding: 30px 0;
-  color: #94a3b8;
-}
-
-.benefits div {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.benefits svg {
-  color: #38bdf8;
-}
-
 /* CATALOGO */
 
 .section-heading {

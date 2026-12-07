@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Zap, ShieldCheck, Truck } from 'lucide-react';
+import { Zap } from 'lucide-react';
 
 import Header from './components/Header';
 import ProductList from './components/ProductList';
@@ -114,7 +114,6 @@ function Tienda() {
 
     try {
       const orden = await crearOrden(carrito);
-
       const preferencia = await crearPreferencia(orden.id);
 
       if (!preferencia.checkoutUrl) {
@@ -164,20 +163,6 @@ function Tienda() {
             Descubre tecnología y accesorios para llevar
             tu experiencia al siguiente nivel.
           </p>
-        </section>
-
-        <section className="benefits">
-          <div>
-            <Zap /> Tecnología de calidad
-          </div>
-
-          <div>
-            <ShieldCheck /> Compra protegida
-          </div>
-
-          <div>
-            <Truck /> Envíos a todo Chile
-          </div>
         </section>
 
         <div className="section-heading">
