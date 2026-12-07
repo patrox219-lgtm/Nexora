@@ -52,6 +52,12 @@ export class PagosService {
       'http://localhost:5173',
     );
 
+    const webhookUrl = new URL(
+      this.configService.getOrThrow<string>('MP_WEBHOOK_URL'),
+    );
+
+    webhookUrl.searchParams.set('source_news', 'webhooks');
+
     const preference = new Preference(cliente);
 
     const respuesta = await preference.create({
@@ -66,9 +72,7 @@ export class PagosService {
 
         external_reference: String(orden.id),
 
-        notification_url: this.configService.getOrThrow<string>(
-          'MP_WEBHOOK_URL',
-        ),
+        notification_url: webhookUrl.toString(),
 
         back_urls: {
           success: `${frontendUrl}/?resultado=success&ordenId=${orden.id}`,
@@ -77,6 +81,10 @@ export class PagosService {
         },
       },
     });
+
+    console.log('Preferencia creada:', respuesta.id);
+    console.log('Orden:', orden.id);
+    console.log('Webhook URL:', webhookUrl.toString());
 
     return {
       ordenId: orden.id,
