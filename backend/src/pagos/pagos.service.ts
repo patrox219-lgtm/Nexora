@@ -1,12 +1,14 @@
-import {Injectable,NotFoundException,BadRequestException,UnauthorizedException,}
- from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  UnauthorizedException,
+} from '@nestjs/common';
 
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
-
-import {MercadoPagoConfig,Preference,Payment,}
- from 'mercadopago';
+import { MercadoPagoConfig, Preference, Payment } from 'mercadopago';
 
 import { Orden } from '../ordenes/entities/orden.entity';
 import { Pago } from './entities/pago.entity';
@@ -71,7 +73,6 @@ export class PagosService {
         })),
 
         external_reference: String(orden.id),
-
         notification_url: webhookUrl.toString(),
 
         back_urls: {
@@ -81,10 +82,6 @@ export class PagosService {
         },
       },
     });
-
-    console.log('Preferencia creada:', respuesta.id);
-    console.log('Orden:', orden.id);
-    console.log('Webhook URL:', webhookUrl.toString());
 
     return {
       ordenId: orden.id,
@@ -176,9 +173,6 @@ export class PagosService {
         orden.estado = 'pagada';
         await manager.save(orden);
       }
-
-      console.log('Pago procesado:', datos.id);
-      console.log('Estado:', datos.status);
 
       return { recibido: true };
     });
