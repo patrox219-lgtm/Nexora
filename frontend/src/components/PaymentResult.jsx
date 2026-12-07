@@ -15,48 +15,18 @@ function PaymentResult({ ordenId, resultado }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    let activo = true;
-    let intentos = 0;
-    let temporizador;
-
-    async function consultarOrden() {
-      try {
-        const datos = await obtenerOrden(ordenId);
-
-        if (!activo) return;
-
-        setOrden(datos);
-        setError('');
-        intentos++;
-
-        if (datos.estado === 'pagada' || intentos >= 10) {
-          setCargando(false);
-          return;
-        }
-
-        temporizador = setTimeout(consultarOrden, 3000);
-      } catch {
-        if (!activo) return;
-
-        setError('No se pudo consultar el estado de la orden.');
-        setCargando(false);
-      }
-    }
-
-    consultarOrden();
-
-    return () => {
-      activo = false;
-      clearTimeout(temporizador);
-    };
+    obtenerOrden(ordenId)
+      .then((datos) => setOrden(datos))
+      .catch(() => setError('No se pudo consultar la orden.'))
+      .finally(() => setCargando(false));
   }, [ordenId]);
 
   const pagada = orden?.estado === 'pagada';
   const fallida = resultado === 'failure' && !pagada;
 
   function volverTienda() {
-  window.location.href = '/';
-}
+    window.location.href = '/';
+  }
 
   return (
     <div className="payment-result-page">
