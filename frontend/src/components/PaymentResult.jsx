@@ -1,11 +1,6 @@
 import { useState, useEffect } from 'react';
-import {
-  CheckCircle,
-  XCircle,
-  Clock,
-  ShoppingBag,
-  LoaderCircle,
-} from 'lucide-react';
+import {CheckCircle,XCircle,Clock,ShoppingBag,LoaderCircle,}
+from 'lucide-react';
 
 import { obtenerOrden } from '../api/shopApi';
 

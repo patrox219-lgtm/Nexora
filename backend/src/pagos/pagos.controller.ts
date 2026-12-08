@@ -1,13 +1,5 @@
-import {
-  Controller,
-  Post,
-  Param,
-  ParseIntPipe,
-  Body,
-  Query,
-  Headers,
-  HttpCode,
-} from '@nestjs/common';
+import {Controller,Post,Param,ParseIntPipe,Body,Query,Headers,HttpCode,}
+ from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { PagosService } from './pagos.service';
 

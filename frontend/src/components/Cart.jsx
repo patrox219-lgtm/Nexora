@@ -1,11 +1,5 @@
-import {
-  X,
-  Trash2,
-  ShoppingBag,
-  CreditCard,
-  LoaderCircle,
-  ShieldCheck,
-} from 'lucide-react';
+import {X,Trash2,ShoppingBag,CreditCard,LoaderCircle,ShieldCheck,}
+ from 'lucide-react';
 
 export default function Cart({
   carrito,

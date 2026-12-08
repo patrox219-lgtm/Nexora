@@ -6,11 +6,8 @@ import ProductList from './components/ProductList';
 import Cart from './components/Cart';
 import PaymentResult from './components/PaymentResult';
 
-import {
-  obtenerProductos,
-  crearOrden,
-  crearPreferencia,
-} from './api/shopApi';
+import {obtenerProductos,crearOrden,crearPreferencia,}
+ from './api/shopApi';
 
 import './App.css';
 
