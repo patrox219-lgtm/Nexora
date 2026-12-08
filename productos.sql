@@ -1,0 +1,6 @@
+"INSERT INTO productos (nombre, descripcion, precio, stock, imagen, activo) VALUES ('Teclado mecanico RGB', 'Teclado gamer con iluminacion RGB', 39990, 15, '/productos/teclado.jpg', 't');"
+"INSERT INTO productos (nombre, descripcion, precio, stock, imagen, activo) VALUES ('Mouse gamer', 'Mouse ergonomico de alta precision', 19990, 20, '/productos/mouse.jpg', 't');"
+"INSERT INTO productos (nombre, descripcion, precio, stock, imagen, activo) VALUES ('Audifonos Bluetooth', 'Audifonos inalambricos con microfono', 29990, 12, '/productos/audifonos.jpg', 't');"
+"INSERT INTO productos (nombre, descripcion, precio, stock, imagen, activo) VALUES ('Monitor 24 pulgadas', 'Monitor Full HD de 144 Hz', 149990, 8, '/productos/monitor.jpg', 't');"
+"INSERT INTO productos (nombre, descripcion, precio, stock, imagen, activo) VALUES ('Parlante Bluetooth', 'Parlante portatil recargable', 24990, 10, '/productos/parlante.jpg', 't');"
+"INSERT INTO productos (nombre, descripcion, precio, stock, imagen, activo) VALUES ('Webcam Full HD', 'Camara web con microfono integrado', 34990, 18, '/productos/webcam.jpg', 't');"
